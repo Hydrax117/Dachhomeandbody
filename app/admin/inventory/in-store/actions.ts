@@ -59,7 +59,7 @@ export async function createInStoreSaleAction(
     revalidatePath("/admin/inventory")
     revalidatePath("/admin/products")
     revalidatePath("/shop", "layout")
-    revalidateTag("products")
+    revalidateTag("products", "max")
     return { success: true, saleNumber: sale.saleNumber }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to record sale."

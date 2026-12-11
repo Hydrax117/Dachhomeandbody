@@ -36,7 +36,7 @@ function revalidateAll() {
   revalidatePath("/admin/categories")
   revalidatePath("/admin/products")
   revalidatePath("/shop")
-  revalidateTag("categories") // busts the navbar category cache
+  revalidateTag("categories", "max") // busts the navbar category cache
 }
 
 // ---------------------------------------------------------------------------

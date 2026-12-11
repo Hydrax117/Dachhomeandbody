@@ -44,7 +44,7 @@ export async function restockProductAction(
   revalidatePath("/admin/products")
   revalidatePath("/admin/inventory")
   revalidatePath("/shop")
-  revalidateTag("products")
+  revalidateTag("products", "max")
   return { success: true }
 }
 
@@ -83,6 +83,6 @@ export async function restockVariantAction(
   revalidatePath("/admin/products")
   revalidatePath("/admin/inventory")
   revalidatePath("/shop")
-  revalidateTag("products")
+  revalidateTag("products", "max")
   return { success: true }
 }

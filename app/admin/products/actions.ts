@@ -27,7 +27,7 @@ function revalidateProducts(productId?: string) {
   }
   revalidatePath("/admin/products")
   revalidatePath("/shop")
-  revalidateTag("products")
+  revalidateTag("products", "max")
 }
 
 export async function deleteProductAction(productId: string): Promise<{ error?: string }> {
