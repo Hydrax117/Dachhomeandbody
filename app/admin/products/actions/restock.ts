@@ -2,7 +2,7 @@
 
 import { auth } from "@/lib/auth"
 import { restockProduct, restockVariant, restockSchema } from "@/lib/products"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
 
 export type RestockState = {
@@ -44,6 +44,7 @@ export async function restockProductAction(
   revalidatePath("/admin/products")
   revalidatePath("/admin/inventory")
   revalidatePath("/shop")
+  revalidateTag("products")
   return { success: true }
 }
 
@@ -82,5 +83,6 @@ export async function restockVariantAction(
   revalidatePath("/admin/products")
   revalidatePath("/admin/inventory")
   revalidatePath("/shop")
+  revalidateTag("products")
   return { success: true }
 }

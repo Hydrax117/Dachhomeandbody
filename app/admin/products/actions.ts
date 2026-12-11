@@ -16,9 +16,19 @@ import {
   productCreateSchema,
   productUpdateSchema,
 } from "@/lib/products"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
+
+/** Bust all product-related caches including the homepage best sellers/new arrivals. */
+function revalidateProducts(productId?: string) {
+  if (productId) {
+    revalidatePath(`/admin/products/${productId}/edit`)
+  }
+  revalidatePath("/admin/products")
+  revalidatePath("/shop")
+  revalidateTag("products")
+}
 
 export async function deleteProductAction(productId: string): Promise<{ error?: string }> {
   const session = await auth()
@@ -28,8 +38,7 @@ export async function deleteProductAction(productId: string): Promise<{ error?: 
 
   try {
     await deleteProduct(productId)
-    revalidatePath("/admin/products")
-    revalidatePath("/shop")
+    revalidateProducts()
     return {}
   } catch {
     return { error: "Failed to delete product. Please try again." }
@@ -86,9 +95,7 @@ export async function createVariantAction(
     return { errors: { _form: [msg] } }
   }
 
-  revalidatePath(`/admin/products/${productId}/edit`)
-  revalidatePath("/admin/products")
-  revalidatePath("/shop")
+  revalidateProducts(productId)
   return { success: true }
 }
 
@@ -131,9 +138,7 @@ export async function updateVariantAction(
     return { errors: { _form: [msg] } }
   }
 
-  revalidatePath(`/admin/products/${productId}/edit`)
-  revalidatePath("/admin/products")
-  revalidatePath("/shop")
+  revalidateProducts(productId)
   return { success: true }
 }
 
@@ -152,9 +157,7 @@ export async function deleteVariantAction(
     return { error: "Failed to delete variant." }
   }
 
-  revalidatePath(`/admin/products/${productId}/edit`)
-  revalidatePath("/admin/products")
-  revalidatePath("/shop")
+  revalidateProducts(productId)
   return {}
 }
 
@@ -190,9 +193,7 @@ export async function updateVariantStockAction(
     return { errors: { _form: [msg] } }
   }
 
-  revalidatePath(`/admin/products/${productId}/edit`)
-  revalidatePath("/admin/products")
-  revalidatePath("/shop")
+  revalidateProducts(productId)
   return { success: true }
 }
 
@@ -272,8 +273,7 @@ export async function createProductAction(
     return { errors: { _form: [msg] } }
   }
 
-  revalidatePath("/admin/products")
-  revalidatePath("/shop")
+  revalidateProducts()
   redirect("/admin/products")
 }
 
@@ -345,9 +345,7 @@ export async function updateProductAction(
     return { errors: { _form: [msg] } }
   }
 
-  revalidatePath("/admin/products")
-  revalidatePath(`/admin/products/${productId}/edit`)
-  revalidatePath("/shop")
+  revalidateProducts(productId)
   redirect("/admin/products")
 }
 
@@ -387,8 +385,6 @@ export async function updateStockAction(
     return { errors: { _form: [msg] } }
   }
 
-  revalidatePath(`/admin/products/${productId}/edit`)
-  revalidatePath("/admin/products")
-  revalidatePath("/shop")
+  revalidateProducts(productId)
   return { success: true }
 }

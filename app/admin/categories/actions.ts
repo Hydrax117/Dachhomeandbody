@@ -8,7 +8,7 @@ import {
   categoryCreateSchema,
   categoryUpdateSchema,
 } from "@/lib/categories"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
 
 // ---------------------------------------------------------------------------
@@ -36,6 +36,7 @@ function revalidateAll() {
   revalidatePath("/admin/categories")
   revalidatePath("/admin/products")
   revalidatePath("/shop")
+  revalidateTag("categories") // busts the navbar category cache
 }
 
 // ---------------------------------------------------------------------------

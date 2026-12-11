@@ -2,7 +2,7 @@
 
 import { auth } from "@/lib/auth"
 import { createInStoreSale, inStoreSaleCreateSchema } from "@/lib/in-store"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
 
 export type InStoreSaleState = {
@@ -59,6 +59,7 @@ export async function createInStoreSaleAction(
     revalidatePath("/admin/inventory")
     revalidatePath("/admin/products")
     revalidatePath("/shop", "layout")
+    revalidateTag("products")
     return { success: true, saleNumber: sale.saleNumber }
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to record sale."

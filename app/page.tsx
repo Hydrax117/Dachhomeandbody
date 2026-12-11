@@ -1,4 +1,4 @@
-import { connection } from "next/server"
+import { unstable_cache } from "next/cache"
 import Link from "next/link"
 import Image from "next/image"
 import { getBestSellers, getNewArrivals } from "@/lib/products"
@@ -6,6 +6,29 @@ import { Newsletter } from "@/app/components/Newsletter"
 import { AddToCartButton } from "@/app/components/ui/AddToCartButton"
 import { withDbFallback } from "@/lib/db-resilience"
 import ServiceUnavailable from "@/app/components/ui/ServiceUnavailable"
+
+// Cache homepage product queries — products don't change by the minute.
+// Revalidates every 5 minutes so stock levels and new arrivals stay fresh.
+const getCachedBestSellers = unstable_cache(
+  async () => {
+    const { data } = await withDbFallback(() => getBestSellers(8), [])
+    return data
+  },
+  ["homepage-best-sellers"],
+  { revalidate: 300, tags: ["products"] }
+)
+
+const getCachedNewArrivals = unstable_cache(
+  async () => {
+    const { data } = await withDbFallback(() => getNewArrivals(4), [])
+    return data
+  },
+  ["homepage-new-arrivals"],
+  { revalidate: 300, tags: ["products"] }
+)
+
+// Revalidate the homepage every 5 minutes so cached product data stays fresh
+export const revalidate = 300
 
 // ---------------------------------------------------------------------------
 // Hero — split layout: content left, product image right
@@ -858,14 +881,9 @@ function Footer() {
 // Page — server component, optimized section order for conversion
 // ---------------------------------------------------------------------------
 export default async function HomePage() {
-  await connection()
-
-  const [
-    { data: bestSellers },
-    { data: newArrivals },
-  ] = await Promise.all([
-    withDbFallback(() => getBestSellers(8), []),
-    withDbFallback(() => getNewArrivals(4), []),
+  const [bestSellers, newArrivals] = await Promise.all([
+    getCachedBestSellers(),
+    getCachedNewArrivals(),
   ])
 
   return (
