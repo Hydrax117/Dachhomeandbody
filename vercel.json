@@ -4,10 +4,5 @@
       "path": "/api/cron/daily",
       "schedule": "0 8 * * *"
     }
-  ],
-  "functions": {
-    "app/api/cron/**": { "memory": 1024, "maxDuration": 60 },
-    "app/api/**": { "memory": 256 },
-    "app/**": { "memory": 512 }
-  }
+  ]
 }
